@@ -222,6 +222,8 @@ IOReturn Ath10kPCIDevice::getDRIVER_VERSION(IO80211SkywalkInterface *,apple80211
     return nativeVersion(data,"Ath10kMac Sequoia WCL experimental");
 }
 IOReturn Ath10kPCIDevice::getHARDWARE_VERSION(IO80211SkywalkInterface *,apple80211_version_data *data) {
+    if(_deviceId==0x3e && _subsystemVendorId==0x105b && _subsystemId==0xe0a2)
+        return nativeVersion(data,"Qualcomm Atheros QCA6174 Foxconn 105b:e0a2");
     return nativeVersion(data,_deviceId==0x3e?"Qualcomm Atheros QCA6174 Lite-On 11ad:0807":"Qualcomm Atheros QCA9377 Lunnen 1a3b:2b51");
 }
 IOReturn Ath10kPCIDevice::getCARD_CAPABILITIES(IO80211SkywalkInterface *,apple80211_capability_data *data) {
@@ -489,7 +491,8 @@ bool Ath10kPCIDevice::prepareNativeInterface() {
     // Strict profile/OS guard; unrelated adapters must not enter the WCL path.
     const bool lunnen9377=_vendorId==0x168c && _deviceId==0x42 && _subsystemVendorId==0x1a3b && _subsystemId==0x2b51;
     const bool liteon6174=_vendorId==0x168c && _deviceId==0x3e && _subsystemVendorId==0x11ad && _subsystemId==0x0807;
-    if(!lunnen9377 && !liteon6174)return false;
+    const bool foxconn6174=_vendorId==0x168c && _deviceId==0x3e && _subsystemVendorId==0x105b && _subsystemId==0xe0a2;
+    if(!lunnen9377 && !liteon6174 && !foxconn6174)return false;
     _nativeGate=IOCommandGate::commandGate(this);
     if(!_nativeGate || getWorkLoop()->addEventSource(_nativeGate)!=kIOReturnSuccess)return false;
     // BSD preparation is a WCL operation and requires the IO80211 queue gate.

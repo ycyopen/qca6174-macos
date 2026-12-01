@@ -56,6 +56,9 @@ def prepare(native, destination, diagnostic_stage=0, p256_diagnostic=False, vent
         info['IOKitPersonalities'] = {'Lunnen-QCA9377': personality}
         if not p256_diagnostic:
             info['IOKitPersonalities']['LiteOn-QCA6174'] = liteon
+            foxconn = dict(personality)
+            foxconn.update({'IOPCIMatch': '0x003e168c', 'IOPCISecondaryMatch': '0xe0a2105b'})
+            info['IOKitPersonalities']['Foxconn-QCA6174'] = foxconn
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(plistlib.dumps(info, sort_keys=False))

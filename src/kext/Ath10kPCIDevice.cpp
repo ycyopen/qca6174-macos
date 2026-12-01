@@ -123,7 +123,8 @@ static bool ath10kRegistryPCIID(IOService *provider,const char *key,UInt16 &valu
 static bool ath10kNativePCIIdentity(UInt16 vendor,UInt16 device,UInt16 subsystemVendor,UInt16 subsystem)
 {
     return vendor==0x168c && ((device==0x42 && subsystemVendor==0x1a3b && subsystem==0x2b51) ||
-        (device==0x3e && subsystemVendor==0x11ad && subsystem==0x0807));
+        (device==0x3e && subsystemVendor==0x11ad && subsystem==0x0807) ||
+        (device==0x3e && subsystemVendor==0x105b && subsystem==0xe0a2));
 }
 #endif
 

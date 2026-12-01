@@ -60,6 +60,14 @@ int main(){
  put(device,0x3e);assert(!driver.probe(&pci,nullptr));put(device,0x42);
  assert(ath10kNativePCIIdentity(0x168c,0x42,0x1a3b,0x2b51));
  assert(!ath10kNativePCIIdentity(0x168c,0x3e,0x1a3b,0x2b51));
+ // Foxconn 105b:e0a2 must match exactly, without touching PCI configuration.
+ assert(ath10kNativePCIIdentity(0x168c,0x3e,0x105b,0xe0a2));
+ for(auto foreign:{0xe0a1u,0xe0a3u})assert(!ath10kNativePCIIdentity(0x168c,0x3e,0x105b,foreign));
+ assert(!ath10kNativePCIIdentity(0x168c,0x42,0x105b,0xe0a2));
+ assert(!ath10kNativePCIIdentity(0x8086,0x3e,0x105b,0xe0a2));
+ put(device,0x3e);put(subvendor,0x105b);put(subsystem,0xe0a2);score=0;
+ assert(driver.probe(&pci,&score)==&driver && score==1000);
+ put(subsystem,0xe0a3);assert(!driver.probe(&pci,nullptr));
  IOService nonPCI;assert(!driver.probe(&nonPCI,nullptr));
  OSBoolean wrongType;pci.properties["vendor-id"]=&wrongType;
  assert(!driver.probe(&pci,nullptr) && wrongType.references==1);
